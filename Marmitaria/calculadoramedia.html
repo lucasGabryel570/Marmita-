@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculando média ponderada</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f6fc;
+            color: #222;
+            padding: 20px;
+        }
+        form {
+            max-width: 400px;
+            background: #ffffff;
+            border: 1px solid #cbd6e0;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+        input[type=number] {
+            width: 100%;
+            padding: 8px 10px;
+            margin-top: 4px;
+            border: 1px solid #a9bbcf;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        input[type=number].erro {
+            border-color: red;
+            color: red;
+        }
+        button {
+            margin-top: 18px;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #2164f3;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #184bc2;
+        }
+        output {
+            display: block;
+            margin-top: 12px;
+            padding: 10px;
+            background: #eef4ff;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+        #resultado {
+            background: #fff4e5;
+        }
+    </style>
+    <script>
+        function getValue(id) {
+            var value = document.getElementById(id).value;
+            return parseFloat(value.replace(',', '.'));
+        }
+        function setFieldValid(id, valid) {
+            var field = document.getElementById(id);
+            if (valid) {
+                field.classList.remove('erro');
+            } else {
+                field.classList.add('erro');
+            }
+        }
+        function calcular(){
+            var notas = [1, 2, 3, 4].map(function(i){
+                return {id: 'nota' + i, value: getValue('nota' + i)};
+            });
+            var pesos = [1, 2, 3, 4].map(function(i){
+                return {id: 'peso' + i, value: getValue('peso' + i)};
+            });
+            var valido = true;
+            notas.forEach(function(nota){
+                var ok = !isNaN(nota.value) && nota.value >= 0 && nota.value <= 10;
+                setFieldValid(nota.id, ok);
+                if (!ok) {
+                    valido = false;
+                }
+            });
+            pesos.forEach(function(peso){
+                var ok = !isNaN(peso.value) && peso.value >= 0;
+                setFieldValid(peso.id, ok);
+                if (!ok) {
+                    valido = false;
+                }
+            });
+            var totalPeso = pesos.reduce(function(sum, peso){
+                return sum + (isNaN(peso.value) ? 0 : peso.value);
+            }, 0);
+            if (!valido) {
+                document.getElementById('valorfinal').textContent = '---';
+                document.getElementById('resultado').textContent = 'Corrija os campos em vermelho';
+                document.getElementById('resultado').style.color = 'red';
+                return;
+            }
+            if (totalPeso <= 0) {
+                document.getElementById('valorfinal').textContent = '---';
+                document.getElementById('resultado').textContent = 'Total de pesos deve ser maior que 0';
+                document.getElementById('resultado').style.color = 'red';
+                return;
+            }
+            var somaPonderada = notas.reduce(function(sum, nota, index){
+                return sum + nota.value * pesos[index].value;
+            }, 0);
+            var mediaPonderada = somaPonderada / totalPeso;
+            document.getElementById('valorfinal').textContent = mediaPonderada.toFixed(2);
+            var status = mediaPonderada >= 6 ? 'Aprovado' : 'Reprovado';
+            document.getElementById('resultado').textContent = status;
+            document.getElementById('resultado').style.color = status === 'Aprovado' ? 'green' : 'red';
+        }
+        function validarNota(id) {
+            var value = getValue(id);
+            setFieldValid(id, !isNaN(value) && value >= 0 && value <= 10);
+        }
+        function validarPeso(id) {
+            var value = getValue(id);
+            setFieldValid(id, !isNaN(value) && value >= 0);
+        }
+    </script>
+</head>
+<body>
+    <h2>Calculadora de média ponderada</h2>
+    <form name="medias">
+        <label for="nota1">Nota 1 (0 a 10):</label>
+        <input type="number" name="nota1" id="nota1" min="0" max="10" step="0.1"
+        onkeyup="validarNota('nota1')" >
+        <label for="peso1">Peso da nota 1:</label>
+        <input type="number" name="peso1" id="peso1" min="0" step="0.1" value="1"
+        onkeyup="validarPeso('peso1')">
+        <label for="nota2">Nota 2 (0 a 10):</label>
+        <input type="number" name="nota2" id="nota2" min="0" max="10" step="0.1"
+        onkeyup="validarNota('nota2')">
+        <label for="peso2">Peso da nota 2:</label>
+        <input type="number" name="peso2" id="peso2" min="0" step="0.1" value="1"
+        onkeyup="validarPeso('peso2')">
+        <label for="nota3">Nota 3 (0 a 10):</label>
+        <input type="number" name="nota3" id="nota3" min="0" max="10" step="0.1"
+        onkeyup="validarNota('nota3')">
+        <label for="peso3">Peso da nota 3:</label>
+        <input type="number" name="peso3" id="peso3" min="0" step="0.1" value="1"
+        onkeyup="validarPeso('peso3')">
+        <label for="nota4">Nota 4 (0 a 10):</label>
+        <input type="number" name="nota4" id="nota4" min="0" max="10" step="0.1"
+        onkeyup="validarNota('nota4')">
+        <label for="peso4">Peso da nota 4:</label>
+        <input type="number" name="peso4" id="peso4" min="0" step="0.1" value="1"
+        onkeyup="validarPeso('peso4')">
+        <button type="button" onclick="calcular()">Calcular média</button>
+        <output id="valorfinal">Média: 0.00</output>
+        <output id="resultado">---</output>
+    </form>
+</body>
+</html>
